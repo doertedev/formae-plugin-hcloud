@@ -39,6 +39,13 @@ jobs:
       - name: Test
         run: make test
 
+      - name: Compile conformance and integration suites
+        env:
+          HCLOUD_INTEGRATION: "0"
+        run: |
+          go test -tags=conformance -run '^$' ./...
+          go test -tags=integration -run '^$' ./...
+
   vet:
     runs-on: ubuntu-latest
     steps:
@@ -66,7 +73,7 @@ jobs:
 
       - name: Install Pkl
         env:
-          PKL_VERSION: 0.31.1
+          PKL_VERSION: 0.33.1
         run: |
           curl -fsSL --retry 3 --retry-delay 5 -o pkl "https://github.com/apple/pkl/releases/download/$PKL_VERSION/pkl-linux-amd64"
           chmod +x pkl
@@ -94,7 +101,7 @@ jobs:
 
       - name: Install Pkl
         env:
-          PKL_VERSION: 0.31.1
+          PKL_VERSION: 0.33.1
         run: |
           curl -fsSL --retry 3 --retry-delay 5 -o pkl "https://github.com/apple/pkl/releases/download/$PKL_VERSION/pkl-linux-amd64"
           chmod +x pkl
