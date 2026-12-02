@@ -1,11 +1,11 @@
 name = "hcloud"
-version = "0.1.4"
+version = "0.1.5"
 namespace = "HETZNER"
 summary = "Hetzner Cloud resource plugin"
 description = "Hetzner Cloud (hcloud) resource plugin for formae"
 category = "cloud"
 license = "Apache-2.0"
-minFormaeVersion = "0.87.0"
+minFormaeVersion = "0.90.5"
 
 output {
   renderer = new JsonRenderer {}

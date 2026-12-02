@@ -3,14 +3,14 @@
   "resolvedDependencies": {
     "package://hub.platform.engineering/plugins/pkl/schema/pkl/formae/formae@0": {
       "type": "remote",
-      "uri": "projectpackage://hub.platform.engineering/plugins/pkl/schema/pkl/formae/formae@0.87.0",
+      "uri": "projectpackage://hub.platform.engineering/plugins/pkl/schema/pkl/formae/formae@0.90.5",
       "checksums": {
-        "sha256": "1293e8d9f297dfed879c33cf34fd46e183fe4d3e38c4acf6212f53b8f673435a"
+        "sha256": "a697db1b16f2baa2ea1eb409121d8e4581fbde1f575ce39f67abb083e7dd44a2"
       }
     },
     "package://hub.platform.engineering/plugins/hcloud/schema/pkl/hcloud/hcloud@0": {
       "type": "local",
-      "uri": "projectpackage://hub.platform.engineering/plugins/hcloud/schema/pkl/hcloud/hcloud@0.1.4",
+      "uri": "projectpackage://hub.platform.engineering/plugins/hcloud/schema/pkl/hcloud/hcloud@0.1.5",
       "path": "../schema/pkl"
     }
   }
