@@ -110,8 +110,8 @@ github.com/platform-engineering-labs/formae/pkg/credential v0.1.1-0.202609181547
 github.com/platform-engineering-labs/formae/pkg/credential v0.1.1-0.20260918154753-1ddaf2b87619/go.mod h1:VS9hO24cYUcGYao9nfPb41HBfE2hF4WMrIS2fZwRwzM=
 github.com/platform-engineering-labs/formae/pkg/model v0.1.29 h1:jrbayXUeOoOy/BTFmW4/9ZIwqIEoa90vI0vB26yZSEQ=
 github.com/platform-engineering-labs/formae/pkg/model v0.1.29/go.mod h1:1dmsFwoaJZkHevBsAIZr068CWzG7de1VNz7PFWvM3Z8=
-github.com/platform-engineering-labs/formae/pkg/plugin v0.4.2 h1:4a/hU6qT0alniJUlFXD+mZagKv+C8Hflh/m+/r4omjI=
-github.com/platform-engineering-labs/formae/pkg/plugin v0.4.2/go.mod h1:bytQxCfAxsHVeKZLoJ7i94s6SeGrn2CnqFTgYjW9gcw=
+github.com/platform-engineering-labs/formae/pkg/plugin v0.4.4 h1:wqYGV9JXn5Ug62QpDmuDkbvHVImPQly5AgMTrzcqK8E=
+github.com/platform-engineering-labs/formae/pkg/plugin v0.4.4/go.mod h1:hKTW1PKSAhI/v85D+9Of6W2cA0ZaQFjFR5p2MGJ/AFo=
 github.com/platform-engineering-labs/formae/pkg/plugin-conformance-tests v0.2.9 h1:E3/QF+pYjd1iAmxXS5+U/sjXNc2V0f8C3AvCi+mVViA=
 github.com/platform-engineering-labs/formae/pkg/plugin-conformance-tests v0.2.9/go.mod h1:Z3FZPkLZbPAo6dAqnAYrXV+EjsK7ycPWMF1QWx4Zys4=
 github.com/platform-engineering-labs/orbital v0.1.36 h1:nPMLxDbwDrjlhJoMQXAE86HtVhQHC2A6BJlWYmNM75c=
