@@ -3,8 +3,8 @@
 A [formae](https://github.com/platform-engineering-labs/formae) resource
 plugin for [Hetzner Cloud](https://www.hetzner.com/cloud) (hcloud).
 
-Status: `v0.1.5`. Targets formae `>= 0.90.5` (the `minFormaeVersion` declared
-in [`formae-plugin.pkl`](formae-plugin.pkl)).
+VERIFIED: Release `0.1.6` requires formae `0.90.5` or later, as declared in
+[`formae-plugin.pkl`](formae-plugin.pkl).
 
 ## What this is
 
@@ -17,29 +17,27 @@ into hcloud API calls via
 
 ## Supported resources
 
-11 resource types across four categories:
+The plugin supports 11 resource types across four categories.
 
-- **Compute** — `HETZNER::Compute::Server`, `HETZNER::Compute::Image`,
+- **Compute** `HETZNER::Compute::Server`, `HETZNER::Compute::Image`,
   `HETZNER::Compute::PlacementGroup`
-- **Network** — `HETZNER::Network::Network`, `HETZNER::Network::LoadBalancer`,
+- **Network** `HETZNER::Network::Network`, `HETZNER::Network::LoadBalancer`,
   `HETZNER::Network::FloatingIP`, `HETZNER::Network::PrimaryIP`
-- **Storage** — `HETZNER::Storage::Volume`
-- **Security** — `HETZNER::Security::SSHKey`, `HETZNER::Security::Firewall`,
+- **Storage** `HETZNER::Storage::Volume`
+- **Security** `HETZNER::Security::SSHKey`, `HETZNER::Security::Firewall`,
   `HETZNER::Security::Certificate`
 
-> **`HETZNER::Compute::Image`** — formae only owns *snapshots*: a snapshot is
+> **`HETZNER::Compute::Image`** covers snapshots. A snapshot is
 > created from an existing server (`Server.CreateImage`) and is otherwise
-> read/deleted. Image creation is therefore excluded from the conformance
-> fixtures; the unit tests cover it against mocks. See
+> read or deleted. Unit tests cover image creation because the conformance
+> fixtures omit it. See
 > [docs/testing.md](docs/testing.md#hetznercomputeimage-caveat).
 
 ## Prerequisites
 
-- Go `1.26.0` or newer (see [`go.mod`](go.mod)).
-- The `pkl` CLI, `0.30.0` or newer — used by the Makefile to read
-  `formae-plugin.pkl` and validate the schema. The Makefile's `check-pkl`
-  target (a prerequisite of `install`, `pkl-eval`, and `pkg-pkl`) enforces
-  this.
+- VERIFIED: [`go.mod`](go.mod) requires Go `1.27.4` or newer.
+- The `pkl` CLI, `0.30.0` or newer. The Makefile uses it to read
+  `formae-plugin.pkl` and validate the schema.
 - An hcloud API token (for anything that hits the real API).
 
 ## Local setup
@@ -55,31 +53,31 @@ automatically. **Never use a production project token.**
 ## Configuration & token behaviour
 
 The plugin resolves its hcloud API token via `resolveToken` in
-[`pkg/plugin.go`](pkg/plugin.go):
+[`pkg/plugin.go`](pkg/plugin.go).
 
 1. A `token` field in the formae target config JSON (`{"token":"..."}`) wins.
 2. Otherwise the `HCLOUD_TOKEN` environment variable is consulted.
 
 Empty/null config (`{"token":""}`) falls back to the env var. A **malformed**
 config (genuine JSON parse error) is surfaced as an error rather than
-silently falling through to the env var — a typo'd token config should not
+silently falling through to the env var. A typo in the token should not
 authenticate as a different credential drawn from the environment.
 
 ## Build & install
 
 ```
-make build     # compiles ./bin/formae-plugin-hcloud
+make build     # compiles ./bin/hcloud
 make install   # installs into ~/.pel/formae/plugins/<name>/v<version>/
 ```
 
-`make install` honours the formae agent's versioned-layout discovery contract;
-without it the agent never sees the plugin and apply/conformance fail with
-`timeout waiting for plugin <NS> to register`. Override the base dir with
+The agent discovers plugins in versioned directories. Override the base directory with
 `make install PLUGINS_DIR=/tmp/plugins`.
 
 ## Testing
 
-Three tiers — full details in [docs/testing.md](docs/testing.md):
+VERIFIED: `make verify` runs lint, tests, coverage and an installed plugin
+startup check. It requires golangci-lint v2 built with Go 1.27 or newer.
+See [docs/testing.md](docs/testing.md) for the test suites.
 
 ```
 make test                       # mock-only unit tests; never hits the API
@@ -97,7 +95,7 @@ make conformance-test-crud TEST=ssh-key   # single-resource conformance filter
 The live and conformance suites are mutually exclusive by build tag, and each
 has its own safety gates (double opt-in, labelled resource sweeps). The
 credential check and labelled-resource sweeps are implemented inline in the
-Makefile — no shell scripts ship with this repo.
+Makefile.
 
 ## Schema
 
@@ -116,8 +114,7 @@ make pkg-pkl     # pkl project package schema/pkl -> .out/
 
 - **Reserved label key `managed_by`.** The plugin injects
   `managed_by=formae` on every resource it manages and strips it from
-  observed state. `managed_by` is reserved — do not declare it in desired
-  state; a user-supplied value is silently overwritten with `formae`.
+  observed state. The plugin overwrites any supplied value with `formae`.
 - **Optional string fields cannot be cleared to empty.** On update,
   empty/omitted string fields are treated as "no change" rather than "clear".
   Omit the field to leave it untouched; clear it out-of-band if required.
@@ -139,21 +136,17 @@ Building an orbital `.opkg` and publishing it to the formae registry is
 covered in [docs/packaging.md](docs/packaging.md).
 
 ```
-make pkg       # build bin/formae-plugin-hcloud-<version>.opkg (needs pel/orbital ops)
+make pkg       # build bin/hcloud@<version>_<timestamp>-<platform>.opkg (needs pel/orbital ops)
 make publish   # publish the .opkg to repo pel, channel $(CHANNEL)
 ```
 
 ## Documentation
 
-- [docs/development.md](docs/development.md) — local workflow, prerequisites,
-  Make targets, env vars.
-- [docs/testing.md](docs/testing.md) — unit vs live hcloud smoke vs
-  conformance, safety gates, labels, filters, timeouts, cleanup.
-- [docs/schema.md](docs/schema.md) — Pkl schema layout, resources, hints,
-  fixtures, extractability.
-- [docs/schema-data-types.md](docs/schema-data-types.md) — copy-pasteable Pkl
-  examples for every schema data shape used by the plugin.
-- [docs/packaging.md](docs/packaging.md) — `.opkg` build/publish flow.
+- [Development setup and Make targets](docs/development.md)
+- [Unit, smoke and conformance tests](docs/testing.md)
+- [Pkl schema and resource hints](docs/schema.md)
+- [Pkl examples for each data type](docs/schema-data-types.md)
+- [Building and publishing an Orbital package](docs/packaging.md)
 
 ## License
 

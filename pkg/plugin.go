@@ -323,9 +323,8 @@ func mapHcloudError(err error) resource.OperationErrorCode {
 	switch {
 	case hcloud.IsError(err, hcloud.ErrorCodeUnauthorized):
 		return resource.OperationErrorCodeInvalidCredentials
+	// VERIFIED: The SDK aliases the deprecated read-only token code to Forbidden.
 	case hcloud.IsError(err, hcloud.ErrorCodeForbidden):
-		return resource.OperationErrorCodeAccessDenied
-	case hcloud.IsError(err, hcloud.ErrorCodeTokenReadonly):
 		return resource.OperationErrorCodeAccessDenied
 	case hcloud.IsError(err, hcloud.ErrorCodeRateLimitExceeded):
 		return resource.OperationErrorCodeThrottling

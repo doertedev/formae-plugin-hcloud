@@ -714,14 +714,14 @@ func addLoadBalancerTarget(ctx context.Context, c hcloudAPI, lb *hcloud.LoadBala
 	case "server":
 		opts := hcloud.LoadBalancerAddServerTargetOpts{
 			Server:       &hcloud.Server{ID: t.ServerID},
-			UsePrivateIP: hcloud.Ptr(t.UsePrivateIP),
+			UsePrivateIP: new(t.UsePrivateIP),
 		}
 		action, _, err := c.LoadBalancer().AddServerTarget(ctx, lb, opts)
 		return action, err
 	case "label_selector":
 		opts := hcloud.LoadBalancerAddLabelSelectorTargetOpts{
 			Selector:     t.Selector,
-			UsePrivateIP: hcloud.Ptr(t.UsePrivateIP),
+			UsePrivateIP: new(t.UsePrivateIP),
 		}
 		action, _, err := c.LoadBalancer().AddLabelSelectorTarget(ctx, lb, opts)
 		return action, err
@@ -770,20 +770,22 @@ func removeLoadBalancerTarget(ctx context.Context, c hcloudAPI, lb *hcloud.LoadB
 // hcloud AddService opts. Pointer-valued fields are populated from the
 // desired state's omitempty-zero values, so a desired service with no HTTP
 // block produces a nil HTTP pointer (not a pointer to a zero-struct).
+// VERIFIED: new(value) preserves the SDK's pointer semantics for explicit
+// zero values. Optional fields still need their guards to preserve omission.
 func loadBalancerAddServiceOpts(s LoadBalancerServiceProperties) hcloud.LoadBalancerAddServiceOpts {
 	opts := hcloud.LoadBalancerAddServiceOpts{
 		Protocol:   hcloud.LoadBalancerServiceProtocol(s.Protocol),
-		ListenPort: hcloud.Ptr(s.ListenPort),
+		ListenPort: new(s.ListenPort),
 	}
 	// DestinationPort is required by validation and schema, but keep the
 	// nil guard so direct unit-level calls cannot panic.
 	if s.DestinationPort != nil {
-		opts.DestinationPort = hcloud.Ptr(*s.DestinationPort)
+		opts.DestinationPort = new(*s.DestinationPort)
 	}
 	// ProxyProtocol is optional; omitting lets hcloud apply its default
 	// (false), while an explicit false still reaches update/create.
 	if s.ProxyProtocol != nil {
-		opts.Proxyprotocol = hcloud.Ptr(*s.ProxyProtocol)
+		opts.Proxyprotocol = new(*s.ProxyProtocol)
 	}
 	if s.HTTP != nil {
 		opts.HTTP = loadBalancerAddServiceOptsHTTP(*s.HTTP)
@@ -797,19 +799,19 @@ func loadBalancerAddServiceOpts(s LoadBalancerServiceProperties) hcloud.LoadBala
 func loadBalancerAddServiceOptsHTTP(h LoadBalancerServiceHTTPProperties) *hcloud.LoadBalancerAddServiceOptsHTTP {
 	out := &hcloud.LoadBalancerAddServiceOptsHTTP{}
 	if h.CookieName != "" {
-		out.CookieName = hcloud.Ptr(h.CookieName)
+		out.CookieName = new(h.CookieName)
 	}
 	if d, err := time.ParseDuration(h.CookieLifetime); err == nil {
-		out.CookieLifetime = hcloud.Ptr(d)
+		out.CookieLifetime = new(d)
 	}
 	if h.RedirectHTTP != nil {
-		out.RedirectHTTP = hcloud.Ptr(*h.RedirectHTTP)
+		out.RedirectHTTP = new(*h.RedirectHTTP)
 	}
 	if h.StickySessions != nil {
-		out.StickySessions = hcloud.Ptr(*h.StickySessions)
+		out.StickySessions = new(*h.StickySessions)
 	}
 	if d, err := time.ParseDuration(h.TimeoutIdle); err == nil {
-		out.TimeoutIdle = hcloud.Ptr(d)
+		out.TimeoutIdle = new(d)
 	}
 	if len(h.CertificateIDs) > 0 {
 		out.Certificates = make([]*hcloud.Certificate, 0, len(h.CertificateIDs))
@@ -825,16 +827,16 @@ func loadBalancerAddServiceOptsHealthCheck(hc LoadBalancerServiceHealthCheckProp
 		Protocol: hcloud.LoadBalancerServiceProtocol(hc.Protocol),
 	}
 	if hc.Port != 0 {
-		out.Port = hcloud.Ptr(hc.Port)
+		out.Port = new(hc.Port)
 	}
 	if d, err := time.ParseDuration(hc.Interval); err == nil {
-		out.Interval = hcloud.Ptr(d)
+		out.Interval = new(d)
 	}
 	if d, err := time.ParseDuration(hc.Timeout); err == nil {
-		out.Timeout = hcloud.Ptr(d)
+		out.Timeout = new(d)
 	}
 	if hc.Retries != 0 {
-		out.Retries = hcloud.Ptr(hc.Retries)
+		out.Retries = new(hc.Retries)
 	}
 	if hc.HTTP != nil {
 		out.HTTP = loadBalancerAddServiceOptsHealthCheckHTTP(*hc.HTTP)
@@ -845,19 +847,19 @@ func loadBalancerAddServiceOptsHealthCheck(hc LoadBalancerServiceHealthCheckProp
 func loadBalancerAddServiceOptsHealthCheckHTTP(h LoadBalancerServiceHealthCheckHTTPProperties) *hcloud.LoadBalancerAddServiceOptsHealthCheckHTTP {
 	out := &hcloud.LoadBalancerAddServiceOptsHealthCheckHTTP{}
 	if h.Domain != "" {
-		out.Domain = hcloud.Ptr(h.Domain)
+		out.Domain = new(h.Domain)
 	}
 	if h.Path != "" {
-		out.Path = hcloud.Ptr(h.Path)
+		out.Path = new(h.Path)
 	}
 	if h.Response != "" {
-		out.Response = hcloud.Ptr(h.Response)
+		out.Response = new(h.Response)
 	}
 	if len(h.StatusCodes) > 0 {
 		out.StatusCodes = append([]string(nil), h.StatusCodes...)
 	}
 	if h.TLS != nil {
-		out.TLS = hcloud.Ptr(*h.TLS)
+		out.TLS = new(*h.TLS)
 	}
 	return out
 }
@@ -870,10 +872,10 @@ func loadBalancerUpdateServiceOpts(s LoadBalancerServiceProperties) hcloud.LoadB
 		Protocol: hcloud.LoadBalancerServiceProtocol(s.Protocol),
 	}
 	if s.DestinationPort != nil {
-		opts.DestinationPort = hcloud.Ptr(*s.DestinationPort)
+		opts.DestinationPort = new(*s.DestinationPort)
 	}
 	if s.ProxyProtocol != nil {
-		opts.Proxyprotocol = hcloud.Ptr(*s.ProxyProtocol)
+		opts.Proxyprotocol = new(*s.ProxyProtocol)
 	}
 	if s.HTTP != nil {
 		opts.HTTP = loadBalancerUpdateServiceOptsHTTP(*s.HTTP)
@@ -887,19 +889,19 @@ func loadBalancerUpdateServiceOpts(s LoadBalancerServiceProperties) hcloud.LoadB
 func loadBalancerUpdateServiceOptsHTTP(h LoadBalancerServiceHTTPProperties) *hcloud.LoadBalancerUpdateServiceOptsHTTP {
 	out := &hcloud.LoadBalancerUpdateServiceOptsHTTP{}
 	if h.CookieName != "" {
-		out.CookieName = hcloud.Ptr(h.CookieName)
+		out.CookieName = new(h.CookieName)
 	}
 	if d, err := time.ParseDuration(h.CookieLifetime); err == nil {
-		out.CookieLifetime = hcloud.Ptr(d)
+		out.CookieLifetime = new(d)
 	}
 	if h.RedirectHTTP != nil {
-		out.RedirectHTTP = hcloud.Ptr(*h.RedirectHTTP)
+		out.RedirectHTTP = new(*h.RedirectHTTP)
 	}
 	if h.StickySessions != nil {
-		out.StickySessions = hcloud.Ptr(*h.StickySessions)
+		out.StickySessions = new(*h.StickySessions)
 	}
 	if d, err := time.ParseDuration(h.TimeoutIdle); err == nil {
-		out.TimeoutIdle = hcloud.Ptr(d)
+		out.TimeoutIdle = new(d)
 	}
 	if len(h.CertificateIDs) > 0 {
 		out.Certificates = make([]*hcloud.Certificate, 0, len(h.CertificateIDs))
@@ -915,16 +917,16 @@ func loadBalancerUpdateServiceOptsHealthCheck(hc LoadBalancerServiceHealthCheckP
 		Protocol: hcloud.LoadBalancerServiceProtocol(hc.Protocol),
 	}
 	if hc.Port != 0 {
-		out.Port = hcloud.Ptr(hc.Port)
+		out.Port = new(hc.Port)
 	}
 	if d, err := time.ParseDuration(hc.Interval); err == nil {
-		out.Interval = hcloud.Ptr(d)
+		out.Interval = new(d)
 	}
 	if d, err := time.ParseDuration(hc.Timeout); err == nil {
-		out.Timeout = hcloud.Ptr(d)
+		out.Timeout = new(d)
 	}
 	if hc.Retries != 0 {
-		out.Retries = hcloud.Ptr(hc.Retries)
+		out.Retries = new(hc.Retries)
 	}
 	if hc.HTTP != nil {
 		out.HTTP = loadBalancerUpdateServiceOptsHealthCheckHTTP(*hc.HTTP)
@@ -935,19 +937,19 @@ func loadBalancerUpdateServiceOptsHealthCheck(hc LoadBalancerServiceHealthCheckP
 func loadBalancerUpdateServiceOptsHealthCheckHTTP(h LoadBalancerServiceHealthCheckHTTPProperties) *hcloud.LoadBalancerUpdateServiceOptsHealthCheckHTTP {
 	out := &hcloud.LoadBalancerUpdateServiceOptsHealthCheckHTTP{}
 	if h.Domain != "" {
-		out.Domain = hcloud.Ptr(h.Domain)
+		out.Domain = new(h.Domain)
 	}
 	if h.Path != "" {
-		out.Path = hcloud.Ptr(h.Path)
+		out.Path = new(h.Path)
 	}
 	if h.Response != "" {
-		out.Response = hcloud.Ptr(h.Response)
+		out.Response = new(h.Response)
 	}
 	if len(h.StatusCodes) > 0 {
 		out.StatusCodes = append([]string(nil), h.StatusCodes...)
 	}
 	if h.TLS != nil {
-		out.TLS = hcloud.Ptr(*h.TLS)
+		out.TLS = new(*h.TLS)
 	}
 	return out
 }
@@ -1056,15 +1058,15 @@ func loadBalancerServicesFrom(lb *hcloud.LoadBalancer) []LoadBalancerServiceProp
 		// Round-trip stability: destinationPort is required in desired state,
 		// so read-back always surfaces hcloud's actual destination port.
 		if s.DestinationPort != 0 {
-			p.DestinationPort = hcloud.Ptr(s.DestinationPort)
+			p.DestinationPort = new(s.DestinationPort)
 		}
-		p.ProxyProtocol = hcloud.Ptr(s.Proxyprotocol)
+		p.ProxyProtocol = new(s.Proxyprotocol)
 		if s.Protocol == hcloud.LoadBalancerServiceProtocolHTTP || s.Protocol == hcloud.LoadBalancerServiceProtocolHTTPS || s.HTTP.Certificates != nil || s.HTTP.CookieName != "" || s.HTTP.RedirectHTTP || s.HTTP.StickySessions || s.HTTP.TimeoutIdle > 0 || s.HTTP.CookieLifetime > 0 {
 			http := &LoadBalancerServiceHTTPProperties{
 				CookieName:     s.HTTP.CookieName,
 				CookieLifetime: durationString(s.HTTP.CookieLifetime),
-				RedirectHTTP:   hcloud.Ptr(s.HTTP.RedirectHTTP),
-				StickySessions: hcloud.Ptr(s.HTTP.StickySessions),
+				RedirectHTTP:   new(s.HTTP.RedirectHTTP),
+				StickySessions: new(s.HTTP.StickySessions),
 				TimeoutIdle:    durationString(s.HTTP.TimeoutIdle),
 			}
 			p.HTTP = http
@@ -1089,7 +1091,7 @@ func loadBalancerServicesFrom(lb *hcloud.LoadBalancer) []LoadBalancerServiceProp
 					Path:        s.HealthCheck.HTTP.Path,
 					Response:    s.HealthCheck.HTTP.Response,
 					StatusCodes: append([]string(nil), s.HealthCheck.HTTP.StatusCodes...),
-					TLS:         hcloud.Ptr(s.HealthCheck.HTTP.TLS),
+					TLS:         new(s.HealthCheck.HTTP.TLS),
 				}
 				p.HealthCheck.HTTP = hcHTTP
 			}

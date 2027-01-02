@@ -9,3 +9,8 @@ bin/
 .tool-versions
 .env
 .tmp
+var/*
+tmp/*
+input/*
+output/*
+__pycache__/

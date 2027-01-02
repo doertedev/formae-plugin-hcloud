@@ -29,7 +29,6 @@ func TestMapHcloudError(t *testing.T) {
 		{"nil error -> InternalFailure", nil, resource.OperationErrorCodeInternalFailure},
 		{"unauthorized -> InvalidCredentials", hcloud.Error{Code: hcloud.ErrorCodeUnauthorized, Message: "bad token"}, resource.OperationErrorCodeInvalidCredentials},
 		{"forbidden -> AccessDenied", hcloud.Error{Code: hcloud.ErrorCodeForbidden, Message: "no"}, resource.OperationErrorCodeAccessDenied},
-		{"token_readonly -> AccessDenied", hcloud.Error{Code: hcloud.ErrorCodeTokenReadonly, Message: "ro"}, resource.OperationErrorCodeAccessDenied},
 		{"rate_limit_exceeded -> Throttling", hcloud.Error{Code: hcloud.ErrorCodeRateLimitExceeded, Message: "slow"}, resource.OperationErrorCodeThrottling},
 		{"not_found -> NotFound", hcloud.Error{Code: hcloud.ErrorCodeNotFound, Message: "gone"}, resource.OperationErrorCodeNotFound},
 		{"invalid_input -> InvalidRequest", hcloud.Error{Code: hcloud.ErrorCodeInvalidInput, Message: "bad"}, resource.OperationErrorCodeInvalidRequest},

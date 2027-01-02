@@ -1,5 +1,36 @@
 .DEFAULT_GOAL := help
 
+.PHONY: setup start stop status log metrics bench coverage e2e verify
+
+setup: check-pkl ## Download and verify Go dependencies
+	go mod download
+	go mod verify
+
+start stop status log: ## The formae agent manages the plugin process
+	@echo "The formae agent manages the plugin process."
+
+metrics: build ## Show the plugin binary size
+	wc -c $(BIN_DIR)/$(BINARY_NAME)
+
+bench: ## Run Go benchmarks
+	go test -run '^$$' -bench . ./...
+
+coverage: ## Measure Go statement coverage
+	@mkdir -p tmp
+	go test -coverprofile=tmp/cover.out ./...
+	@go tool cover -func=tmp/cover.out | tail -n 1
+
+e2e: ## Check the installed plugin loads its manifest and schemas before agent registration
+	@mkdir -p output
+	@set -e; plugins=$$(mktemp -d); trap 'rm -rf "$$plugins"' EXIT; \
+		$(MAKE) --no-print-directory install PLUGINS_DIR="$$plugins"; \
+		version=$$($(PKL) eval -x minFormaeVersion formae-plugin.pkl); \
+		env -i HOME="$$HOME" PATH="$$PATH" FORMAE_VERSION="$$version" \
+			"$$plugins/$(PLUGIN_NAME)/v$(PLUGIN_VERSION)/$(PLUGIN_NAME)" >output/startup.log 2>&1 && exit 1; \
+		grep -F 'FORMAE_AGENT_NODE environment variable required' output/startup.log
+
+verify: lint test coverage e2e ## Run local release checks
+
 BINARY_NAME  := "hcloud"
 BIN_DIR      := bin
 OUT_DIR      := .out
@@ -165,6 +196,7 @@ lint: ## Run golangci-lint (fails if the linter is not installed; install via `g
 		exit 1; \
 	}
 	golangci-lint run ./...
+	go mod tidy -diff
 
 check-pkl: ## Verify $(PKL) is installed and reports version >= $(PKL_MIN_VERSION)
 	@command -v $(PKL) >/dev/null 2>&1 || { \
